@@ -832,8 +832,33 @@ button:focus-visible {
     width: min(100% - 32px, 1180px);
   }
 
-  .menu-toggle {
+  .site-header.menu-ready .menu-toggle {
     display: block;
+  }
+
+  .site-header:not(.menu-ready) {
+    position: static;
+    height: auto;
+  }
+
+  .site-header:not(.menu-ready) .header-inner {
+    flex-wrap: wrap;
+  }
+
+  .site-header:not(.menu-ready) .main-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 0 8px;
+    border-bottom: 0;
+  }
+
+  .site-header:not(.menu-ready) .main-nav a {
+    border-bottom: 0;
+  }
+
+  .site-header:not(.menu-ready) .main-nav .nav-contact {
+    margin-top: 0;
   }
 
   .header-inner > .brand .brand-logo {

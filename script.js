@@ -6,8 +6,10 @@ if (currentYear) {
 
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector(".main-nav");
+const header = navigation?.closest(".site-header");
 
-if (menuButton && navigation) {
+if (menuButton && navigation && header && menuButton.nextElementSibling === navigation &&
+    menuButton.getAttribute("aria-controls") === navigation.id) {
   const label = menuButton.querySelector(".sr-only");
   const mobileViewport = window.matchMedia("(max-width: 760px)");
 
@@ -62,6 +64,8 @@ if (menuButton && navigation) {
       menuButton.focus();
     }
   });
+
+  header.classList.add("menu-ready");
 
   mobileViewport.addEventListener("change", () => {
     const toggleHadFocus = document.activeElement === menuButton;
