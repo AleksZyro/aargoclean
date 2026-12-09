@@ -848,6 +848,7 @@ button:focus-visible {
   .site-header:not(.menu-ready) .main-nav {
     position: static;
     display: flex;
+    max-height: none;
     flex-wrap: wrap;
     padding: 0 0 8px;
     border-bottom: 0;
@@ -884,6 +885,9 @@ button:focus-visible {
     right: 0;
     left: 0;
     display: none;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     align-items: stretch;
     gap: 0;
     padding: 14px 16px 20px;
