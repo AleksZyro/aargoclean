@@ -1,0 +1,13 @@
+{
+  "name": "aargoclean-checks",
+  "private": true,
+  "scripts": {
+    "check": "npm run validate:html && npm test",
+    "validate:html": "html-validate index.html impressum.html datenschutz.html",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "html-validate": "11.27.0"
+  }
+}
