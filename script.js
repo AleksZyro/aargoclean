@@ -32,6 +32,19 @@ if (menuButton && navigation) {
     link.addEventListener("click", () => setMenuOpen(false));
   });
 
+  function closeOnOutsideInteraction(event) {
+    if (
+      menuIsOpen() &&
+      !menuButton.contains(event.target) &&
+      !navigation.contains(event.target)
+    ) {
+      setMenuOpen(false);
+    }
+  }
+
+  document.addEventListener("click", closeOnOutsideInteraction);
+  document.addEventListener("focusin", closeOnOutsideInteraction);
+
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !event.defaultPrevented && menuIsOpen()) {
       event.preventDefault();
