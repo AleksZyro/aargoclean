@@ -32,6 +32,14 @@ if (menuButton && navigation) {
     link.addEventListener("click", () => setMenuOpen(false));
   });
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.defaultPrevented && menuIsOpen()) {
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
+
   mobileViewport.addEventListener("change", () => {
     const toggleHadFocus = document.activeElement === menuButton;
     const navigationHadFocus = navigation.contains(document.activeElement);
