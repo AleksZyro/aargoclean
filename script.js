@@ -1,32 +1,35 @@
-const menuButton = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".main-nav");
-const navigationLinks = navigation.querySelectorAll("a");
 const currentYear = document.querySelector("#current-year");
 
-function closeMenu() {
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.querySelector(".sr-only").textContent = "Navigation öffnen";
-  navigation.classList.remove("is-open");
-  document.body.classList.remove("menu-open");
+if (currentYear) {
+  currentYear.textContent = String(new Date().getFullYear());
 }
 
-menuButton.addEventListener("click", () => {
-  const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+const menuButton = document.querySelector(".menu-toggle");
+const navigation = document.querySelector(".main-nav");
 
-  menuButton.setAttribute("aria-expanded", String(!isOpen));
-  menuButton.querySelector(".sr-only").textContent = isOpen
-    ? "Navigation öffnen"
-    : "Navigation schliessen";
-  navigation.classList.toggle("is-open", !isOpen);
-  document.body.classList.toggle("menu-open", !isOpen);
-});
+if (menuButton && navigation) {
+  const label = menuButton.querySelector(".sr-only");
 
-navigationLinks.forEach((link) => link.addEventListener("click", closeMenu));
-
-window.addEventListener("resize", () => {
-  if (window.innerWidth > 760) {
-    closeMenu();
+  function setMenuOpen(open) {
+    menuButton.setAttribute("aria-expanded", String(open));
+    if (label) {
+      label.textContent = open ? "Navigation schliessen" : "Navigation öffnen";
+    }
+    navigation.classList.toggle("is-open", open);
+    document.body.classList.toggle("menu-open", open);
   }
-});
 
-currentYear.textContent = new Date().getFullYear();
+  menuButton.addEventListener("click", () => {
+    setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+  });
+
+  navigation.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenuOpen(false));
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 760) {
+      setMenuOpen(false);
+    }
+  });
+}
