@@ -29,7 +29,17 @@ if (menuButton && navigation) {
   });
 
   navigation.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setMenuOpen(false));
+    link.addEventListener("click", (event) => {
+      if (!menuIsOpen() || event.defaultPrevented ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      setMenuOpen(false);
+      const href = link.getAttribute("href");
+      if (href?.startsWith("#")) {
+        document.getElementById(href.slice(1))?.focus({ preventScroll: true });
+      }
+    });
   });
 
   function closeOnOutsideInteraction(event) {
