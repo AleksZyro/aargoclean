@@ -1,32 +1,80 @@
-const menuButton = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".main-nav");
-const navigationLinks = navigation.querySelectorAll("a");
 const currentYear = document.querySelector("#current-year");
 
-function closeMenu() {
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.querySelector(".sr-only").textContent = "Navigation öffnen";
-  navigation.classList.remove("is-open");
-  document.body.classList.remove("menu-open");
+if (currentYear) {
+  currentYear.textContent = String(new Date().getFullYear());
 }
 
-menuButton.addEventListener("click", () => {
-  const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+const menuButton = document.querySelector(".menu-toggle");
+const navigation = document.querySelector(".main-nav");
+const header = navigation?.closest(".site-header");
 
-  menuButton.setAttribute("aria-expanded", String(!isOpen));
-  menuButton.querySelector(".sr-only").textContent = isOpen
-    ? "Navigation öffnen"
-    : "Navigation schliessen";
-  navigation.classList.toggle("is-open", !isOpen);
-  document.body.classList.toggle("menu-open", !isOpen);
-});
+if (menuButton && navigation && header && menuButton.nextElementSibling === navigation &&
+    menuButton.getAttribute("aria-controls") === navigation.id) {
+  const label = menuButton.querySelector(".sr-only");
+  const mobileViewport = window.matchMedia("(max-width: 760px)");
 
-navigationLinks.forEach((link) => link.addEventListener("click", closeMenu));
-
-window.addEventListener("resize", () => {
-  if (window.innerWidth > 760) {
-    closeMenu();
+  function setMenuOpen(open) {
+    menuButton.setAttribute("aria-expanded", String(open));
+    if (label) {
+      label.textContent = open ? "Navigation schliessen" : "Navigation öffnen";
+    }
+    document.body.classList.toggle("menu-open", open);
   }
-});
 
-currentYear.textContent = new Date().getFullYear();
+  const menuIsOpen = () => menuButton.getAttribute("aria-expanded") === "true";
+  setMenuOpen(false);
+
+  menuButton.addEventListener("click", () => {
+    if (mobileViewport.matches) {
+      setMenuOpen(!menuIsOpen());
+    }
+  });
+
+  navigation.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (!menuIsOpen() || event.defaultPrevented ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      setMenuOpen(false);
+      const href = link.getAttribute("href");
+      if (href?.startsWith("#")) {
+        document.getElementById(href.slice(1))?.focus({ preventScroll: true });
+      }
+    });
+  });
+
+  function closeOnOutsideInteraction(event) {
+    if (
+      menuIsOpen() &&
+      !menuButton.contains(event.target) &&
+      !navigation.contains(event.target)
+    ) {
+      setMenuOpen(false);
+    }
+  }
+
+  document.addEventListener("click", closeOnOutsideInteraction);
+  document.addEventListener("focusin", closeOnOutsideInteraction);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.defaultPrevented && menuIsOpen()) {
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
+
+  header.classList.add("menu-ready");
+
+  mobileViewport.addEventListener("change", () => {
+    const toggleHadFocus = document.activeElement === menuButton;
+    const navigationHadFocus = navigation.contains(document.activeElement);
+    setMenuOpen(false);
+    if (mobileViewport.matches && navigationHadFocus) {
+      menuButton.focus();
+    } else if (!mobileViewport.matches && toggleHadFocus) {
+      navigation.querySelector("a[href]")?.focus();
+    }
+  });
+}

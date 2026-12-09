@@ -1,10 +1,27 @@
 # AARGO Clean GmbH
 
-Static company website for AARGO Clean GmbH. The site uses plain HTML, CSS and a small amount of JavaScript. It has no build step, package dependencies, backend or contact form.
+Static company website for AARGO Clean GmbH. The site uses plain HTML, CSS and a small amount of JavaScript. It has no build step, runtime package dependencies, backend or contact form.
 
 ## Local preview
 
 Open `index.html` directly in a browser or serve the folder with any static web server.
+
+## Local checks
+
+Use Node.js 24 and run the following from the repository root:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run check
+```
+
+On Linux, use `npx playwright install --with-deps chromium` if system libraries
+are missing. The checks validate all three HTML pages and run the Chromium
+regression suite against the local files. The browser tests cover mobile menu
+controls and focus, viewport changes, no-script navigation, internal links and
+the footer year. These dependencies are for tests. Static hosting still serves
+the existing files directly.
 
 ## Vercel
 
