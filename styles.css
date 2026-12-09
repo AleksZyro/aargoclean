@@ -865,7 +865,7 @@ button:focus-visible {
     border-bottom: 1px solid var(--line);
   }
 
-  .main-nav.is-open {
+  .menu-toggle[aria-expanded="true"] + .main-nav {
     display: grid;
   }
 

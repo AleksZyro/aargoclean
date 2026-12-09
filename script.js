@@ -15,12 +15,14 @@ if (menuButton && navigation) {
     if (label) {
       label.textContent = open ? "Navigation schliessen" : "Navigation öffnen";
     }
-    navigation.classList.toggle("is-open", open);
     document.body.classList.toggle("menu-open", open);
   }
 
+  const menuIsOpen = () => menuButton.getAttribute("aria-expanded") === "true";
+  setMenuOpen(false);
+
   menuButton.addEventListener("click", () => {
-    setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+    setMenuOpen(!menuIsOpen());
   });
 
   navigation.querySelectorAll("a").forEach((link) => {
