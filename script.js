@@ -9,6 +9,7 @@ const navigation = document.querySelector(".main-nav");
 
 if (menuButton && navigation) {
   const label = menuButton.querySelector(".sr-only");
+  const mobileViewport = window.matchMedia("(max-width: 760px)");
 
   function setMenuOpen(open) {
     menuButton.setAttribute("aria-expanded", String(open));
@@ -22,16 +23,23 @@ if (menuButton && navigation) {
   setMenuOpen(false);
 
   menuButton.addEventListener("click", () => {
-    setMenuOpen(!menuIsOpen());
+    if (mobileViewport.matches) {
+      setMenuOpen(!menuIsOpen());
+    }
   });
 
   navigation.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => setMenuOpen(false));
   });
 
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 760) {
-      setMenuOpen(false);
+  mobileViewport.addEventListener("change", () => {
+    const toggleHadFocus = document.activeElement === menuButton;
+    const navigationHadFocus = navigation.contains(document.activeElement);
+    setMenuOpen(false);
+    if (mobileViewport.matches && navigationHadFocus) {
+      menuButton.focus();
+    } else if (!mobileViewport.matches && toggleHadFocus) {
+      navigation.querySelector("a[href]")?.focus();
     }
   });
 }
