@@ -125,3 +125,59 @@ for (const document of pages) {
     }
   });
 }
+
+test("keeps a legal fragment below the sticky header", async ({ page }) => {
+  await page.goto(siteUrl("datenschutz.html"));
+  await page.locator(".legal-nav a[href='#cookies']").click();
+  await expect(page).toHaveURL(/#cookies$/);
+  await expect(page.locator("#cookies h2")).toBeVisible();
+
+  await expect.poll(async () => {
+    const heading = await page.locator("#cookies").boundingBox();
+    const header = await page.locator(".site-header").boundingBox();
+    return heading.y - (header.y + header.height);
+  }).toBeGreaterThanOrEqual(0);
+});
+
+test("loads the header logo eagerly and preserves the lazy footer image dimensions", async ({ page }) => {
+  await page.goto(siteUrl("index.html"));
+  const header = page.locator(".site-header .brand img");
+  const footer = page.locator(".footer-brand img");
+  await expect(header).not.toHaveAttribute("loading", "lazy");
+  await expect(footer).toHaveAttribute("loading", "lazy");
+  await expect(footer).toHaveAttribute("decoding", "async");
+  for (const logo of [header, footer]) {
+    await expect(logo).toHaveAttribute("width", "320");
+    await expect(logo).toHaveAttribute("height", "320");
+  }
+});
+
+test("keeps long legal links inside the content column", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(siteUrl("datenschutz.html"));
+  const link = page.locator(".legal-content a").first();
+  await link.evaluate((element) => {
+    element.textContent = "https://example.test/" + "unbroken".repeat(30);
+  });
+  const widths = await page.locator(".legal-content").evaluate((content) => ({
+    visible: content.clientWidth,
+    actual: content.scrollWidth,
+  }));
+  expect(widths.actual).toBeLessThanOrEqual(widths.visible);
+});
+
+test("keeps each service card and the contact address inside a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(siteUrl("index.html"));
+  await expect(page.locator(".service-item").first()).toBeVisible();
+  await expect(page.locator("#kontakt address")).toBeVisible();
+
+  const overflows = await page.locator(".service-item, #kontakt address").evaluateAll((elements) =>
+    elements.filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.left < 0 || rect.right > document.documentElement.clientWidth + 1 ||
+        element.scrollWidth > element.clientWidth + 1;
+    }).map((element) => element.textContent.trim().slice(0, 60))
+  );
+  expect(overflows).toEqual([]);
+});
