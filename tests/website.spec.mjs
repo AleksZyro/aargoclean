@@ -165,3 +165,19 @@ test("keeps long legal links inside the content column", async ({ page }) => {
   }));
   expect(widths.actual).toBeLessThanOrEqual(widths.visible);
 });
+
+test("keeps each service card and the contact address inside a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(siteUrl("index.html"));
+  await expect(page.locator(".service-item").first()).toBeVisible();
+  await expect(page.locator("#kontakt address")).toBeVisible();
+
+  const overflows = await page.locator(".service-item, #kontakt address").evaluateAll((elements) =>
+    elements.filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.left < 0 || rect.right > document.documentElement.clientWidth + 1 ||
+        element.scrollWidth > element.clientWidth + 1;
+    }).map((element) => element.textContent.trim().slice(0, 60))
+  );
+  expect(overflows).toEqual([]);
+});
