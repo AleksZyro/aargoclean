@@ -675,7 +675,7 @@ h2 {
 }
 
 .legal-content section {
-  scroll-margin-top: 32px;
+  scroll-margin-top: calc(var(--header-height) + 32px);
 }
 
 .legal-content section + section {

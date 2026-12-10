@@ -125,3 +125,16 @@ for (const document of pages) {
     }
   });
 }
+
+test("keeps a legal fragment below the sticky header", async ({ page }) => {
+  await page.goto(siteUrl("datenschutz.html"));
+  await page.locator(".legal-nav a[href='#cookies']").click();
+  await expect(page).toHaveURL(/#cookies$/);
+  await expect(page.locator("#cookies h2")).toBeVisible();
+
+  await expect.poll(async () => {
+    const heading = await page.locator("#cookies").boundingBox();
+    const header = await page.locator(".site-header").boundingBox();
+    return heading.y - (header.y + header.height);
+  }).toBeGreaterThanOrEqual(0);
+});
