@@ -138,3 +138,16 @@ test("keeps a legal fragment below the sticky header", async ({ page }) => {
     return heading.y - (header.y + header.height);
   }).toBeGreaterThanOrEqual(0);
 });
+
+test("loads the header logo eagerly and preserves the lazy footer image dimensions", async ({ page }) => {
+  await page.goto(siteUrl("index.html"));
+  const header = page.locator(".site-header .brand img");
+  const footer = page.locator(".footer-brand img");
+  await expect(header).not.toHaveAttribute("loading", "lazy");
+  await expect(footer).toHaveAttribute("loading", "lazy");
+  await expect(footer).toHaveAttribute("decoding", "async");
+  for (const logo of [header, footer]) {
+    await expect(logo).toHaveAttribute("width", "320");
+    await expect(logo).toHaveAttribute("height", "320");
+  }
+});
