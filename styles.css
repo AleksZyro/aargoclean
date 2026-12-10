@@ -706,6 +706,7 @@ h2 {
 .legal-content a,
 .legal-footer a {
   color: var(--teal-dark);
+  overflow-wrap: anywhere;
 }
 
 .legal-content code {

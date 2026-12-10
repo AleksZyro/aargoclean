@@ -151,3 +151,17 @@ test("loads the header logo eagerly and preserves the lazy footer image dimensio
     await expect(logo).toHaveAttribute("height", "320");
   }
 });
+
+test("keeps long legal links inside the content column", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(siteUrl("datenschutz.html"));
+  const link = page.locator(".legal-content a").first();
+  await link.evaluate((element) => {
+    element.textContent = "https://example.test/" + "unbroken".repeat(30);
+  });
+  const widths = await page.locator(".legal-content").evaluate((content) => ({
+    visible: content.clientWidth,
+    actual: content.scrollWidth,
+  }));
+  expect(widths.actual).toBeLessThanOrEqual(widths.visible);
+});
